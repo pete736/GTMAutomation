@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Onboarding — GTM Playbook</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --indigo: #5C00F2;
+    --indigo-light: #EAD9FF;
+    --indigo-mid: #7B2FFF;
+    --midnight: #12083A;
+    --midnight-mid: #261060;
+    --white: #FFFFFF;
+    --off-white: #F8F7FC;
+    --green: #2DCE89;
+    --green-light: #D5F5EA;
+    --yellow: #FFD600;
+    --yellow-light: #FFF9D6;
+    --red: #E8334A;
+    --red-light: #FCE3E7;
+    --gray-100: #F2F0F8;
+    --gray-200: #E2DFF0;
+    --gray-400: #9B93BE;
+    --gray-600: #5A5275;
+    --gray-800: #2D2450;
+    --claude-purple: #8B5CF6;
+    --sc: #0891B2;
+    --sc-light: #E0F2FE;
+    --sc-mid: #0EA5E9;
+    --ae: #5C00F2;
+    --ae-light: #EAD9FF;
+    --claude-light: #EDE9FE;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Poppins', system-ui, sans-serif;
+    background: var(--off-white);
+    color: var(--midnight);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--midnight);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: white;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.2px;
+  }
+  .header-brand .zmark {
+    width: 30px;
+    height: 30px;
+    background: var(--indigo);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 15px;
+    color: white;
+    flex-shrink: 0;
+  }
+  .header-sub {
+    color: var(--gray-400);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .progress-label { color: var(--gray-400); font-size: 11px; }
+  .progress-track {
+    width: 160px;
+    height: 5px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--indigo);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-pct { color: white; font-size: 12px; font-weight: 600; min-width: 30px; text-align: right; }
+
+  /* ── STAGE TABS ── */
+  .stage-nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 32px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .stage-nav::-webkit-scrollbar { display: none; }
+  .stage-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-600);
+    transition: all 0.2s;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .stage-tab:hover { color: var(--indigo); background: var(--gray-100); }
+  .stage-tab.active { color: var(--indigo); border-bottom-color: var(--indigo); background: var(--indigo-light); }
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--gray-200);
+    color: var(--gray-600);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .stage-tab.active .stage-badge {
+    background: var(--indigo);
+    color: white;
+  }
+  .stage-tab.complete .stage-badge {
+    background: var(--green);
+    color: white;
+  }
+  .stage-tab.complete { color: var(--green); }
+
+  /* ── MAIN CONTENT ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 28px 32px 80px; }
+
+  .stage-panel { display: none; }
+  .stage-panel.active { display: block; }
+
+  /* Stage Header */
+  .stage-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+  }
+  .stage-header-left {}
+  .stage-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--indigo-light);
+    color: var(--indigo);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stage-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--midnight);
+    margin-bottom: 4px;
+    letter-spacing: -0.4px;
+  }
+  .stage-goal {
+    color: var(--gray-600);
+    font-size: 13px;
+    line-height: 1.6;
+    max-width: 600px;
+  }
+  .stage-prob {
+    background: var(--midnight);
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--radius);
+    text-align: center;
+    flex-shrink: 0;
+    min-width: 110px;
+  }
+  .prob-num {
+    font-size: 28px;
+    font-weight: 700;
+    display: block;
+    line-height: 1;
+    color: var(--indigo-light);
+  }
+  .prob-label { font-size: 10px; color: var(--gray-400); margin-top: 2px; }
+
+  /* Card Grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card-grid-1 { margin-bottom: 16px; }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--gray-200);
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gray-400);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-title svg { flex-shrink: 0; }
+
+  /* MEDDIC pills */
+  .meddic-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meddic-item {
+    background: var(--gray-100);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    flex: 1;
+    min-width: 140px;
+  }
+  .meddic-key {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--indigo);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+  .meddic-val { font-size: 12px; color: var(--gray-800); line-height: 1.5; }
+
+  /* Responsibility list */
+  .resp-list { list-style: none; }
+  .resp-list li {
+    display: flex;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--gray-800);
+  }
+  .resp-list li:last-child { border-bottom: none; }
+  .resp-list li::before {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--indigo);
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  /* Tips */
+  .tip-item {
+    background: var(--yellow-light);
+    border-left: 3px solid var(--yellow);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--gray-800);
+    line-height: 1.5;
+  }
+  .tip-item:last-child { margin-bottom: 0; }
+
+  /* Claude automation card */
+  .claude-card {
+    background: var(--claude-light);
+    border: 1.5px solid #C4B5FD;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .claude-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--claude-purple);
+    margin-bottom: 14px;
+  }
+  .claude-auto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .claude-auto-item {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    border: 1px solid #DDD6FE;
+  }
+  .claude-auto-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--midnight);
+    margin-bottom: 4px;
+  }
+  .claude-auto-desc {
+    font-size: 11px;
+    color: var(--gray-600);
+    line-height: 1.5;
+  }
+  .claude-tag {
+    display: inline-block;
+    background: var(--claude-purple);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  /* Exit criteria */
+  .exit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+    color: var(--gray-800);
+    line-height: 1.5;
+  }
+  .exit-item:last-child { border-bottom: none; }
+  .exit-check {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--gray-200);
+    border-radius: 5px;
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .exit-check.checked {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .exit-check.checked::after {
+    content: '✓';
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Resources */
+  .resource-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--gray-100);
+    border: 1px solid var(--gray-200);
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-800);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    margin: 4px;
+  }
+  .resource-chip:hover { background: var(--indigo-light); border-color: var(--indigo); color: var(--indigo); }
+
+  /* Bottom nav */
+  .stage-nav-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--gray-200);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-primary { background: var(--indigo); color: white; }
+  .btn-primary:hover { background: var(--indigo-mid); }
+  .btn-ghost { background: var(--gray-100); color: var(--gray-800); }
+  .btn-ghost:hover { background: var(--gray-200); }
+  .btn-success { background: var(--green); color: white; }
+  .btn-success:hover { background: #25B87A; }
+
+  /* Solution eval options */
+  .eval-option {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .eval-option-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .eval-step-badge {
+    background: var(--midnight);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+  }
+  .eval-arr { color: var(--gray-400); font-size: 11px; }
+  .eval-option-title { font-weight: 600; font-size: 14px; color: var(--midnight); margin-bottom: 4px; }
+  .eval-option-desc { font-size: 12px; color: var(--gray-600); line-height: 1.6; }
+  .eval-tf { display: inline-block; background: var(--indigo-light); color: var(--indigo); font-size: 10px; font-weight: 600; padding: 2px 10px; border-radius: 99px; margin-top: 8px; }
+
+  /* Checklist for close stages */
+  .checklist-group { margin-bottom: 12px; }
+  .checklist-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-400); margin-bottom: 8px; }
+
+  /* Divider */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--gray-200);
+    margin: 20px 0;
+  }
+
+  /* Demand gen specifics */
+  .channel-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .channel-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--indigo-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+  .channel-name { font-weight: 600; font-size: 13px; color: var(--midnight); margin-bottom: 3px; }
+  .channel-desc { font-size: 12px; color: var(--gray-600); line-height: 1.5; }
+
+  /* Benchmark */
+  .benchmark-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 13px;
+  }
+  .benchmark-row:last-child { border-bottom: none; }
+  .benchmark-name { color: var(--gray-800); }
+  .benchmark-val {
+    font-weight: 700;
+    color: var(--indigo);
+    background: var(--indigo-light);
+    padding: 3px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+  }
+
+  /* Integration tool tags */
+  .tag-spiky   { background:#7C3AED; color:white; }
+  .tag-sf      { background:#0176D3; color:white; }
+  .tag-notion  { background:#191919; color:white; }
+  .tag-claude  { background:#8B5CF6; color:white; }
+
+  .integration-banner {
+    background: var(--midnight);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .integration-banner-label {
+    color: rgba(255,255,255,0.5);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+  .int-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 99px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+  }
+  .int-pill-spiky  { background:#7C3AED; }
+  .int-pill-sf     { background:#0176D3; }
+  .int-pill-notion { background:#2F2F2F; border:1px solid rgba(255,255,255,0.1); }
+
+  /* Comp filter buttons */
+  .comp-filter {
+    padding: 5px 14px;
+    border-radius: 99px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--gray-200);
+    background: var(--white);
+    color: var(--gray-600);
+    transition: all 0.15s;
+  }
+  .comp-filter:hover { border-color: var(--indigo); color: var(--indigo); }
+  .comp-filter.active { background: var(--indigo); border-color: var(--indigo); color: white; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .main { padding: 16px; }
+    .card-grid, .card-grid-3 { grid-template-columns: 1fr; }
+    .claude-auto-grid { grid-template-columns: 1fr; }
+    .stage-header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="zmark">Z</div>
+    <div>
+      <div>Sales Onboarding — GTM Playbook</div>
+      <div class="header-sub">Sales Onboarding — GTM Playbook · 2025</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <span class="progress-label">Journey progress</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <span class="progress-pct" id="progressPct">0%</span>
+  </div>
+</header>
+
+<!-- STAGE TABS -->
+<nav class="stage-nav" id="stageNav">
+  <div class="stage-tab active" data-tab="demand">
+    <span class="stage-badge">0</span> Demand Gen
+  </div>
+  <div class="stage-tab" data-tab="s1">
+    <span class="stage-badge">1</span> Value Creation
+    <span style="color:var(--gray-400);font-size:11px">10%</span>
+  </div>
+  <div class="stage-tab" data-tab="s2">
+    <span class="stage-badge">2</span> Solution Evaluation
+    <span style="color:var(--gray-400);font-size:11px">25%</span>
+  </div>
+  <div class="stage-tab" data-tab="s3">
+    <span class="stage-badge">3</span> Solution Validation
+    <span style="color:var(--gray-400);font-size:11px">50%</span>
+  </div>
+  <div class="stage-tab" data-tab="s4">
+    <span class="stage-badge">4</span> Contract Negotiation
+    <span style="color:var(--gray-400);font-size:11px">80%</span>
+  </div>
+  <div class="stage-tab" data-tab="s5">
+    <span class="stage-badge">5</span> Close
+    <span style="color:var(--gray-400);font-size:11px">100%</span>
+  </div>
+  <div class="stage-tab" data-tab="competitive">
+    <span class="stage-badge">⚔</span> Competitive
+  </div>
+</nav>
+
+<!-- ROLE LEGEND -->
+<div style="background:white;border-bottom:1px solid var(--gray-200);padding:8px 32px;display:flex;align-items:center;gap:20px">
+  <span style="font-size:11px;color:var(--gray-400);font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Role key:</span>
+  <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ae)">
+    <span style="width:10px;height:10px;border-radius:50%;background:var(--ae);display:inline-block"></span> AE — Account Executive
+  </span>
+  <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--sc)">
+    <span style="width:10px;height:10px;border-radius:50%;background:var(--sc);display:inline-block"></span> SC — Solution Consultant
+  </span>
+  <span style="margin-left:auto;font-size:11px;color:var(--gray-400)">AE owns the relationship · SC owns the technical solution</span>
+</div>
+
+<main class="main">
+  <div class="integration-banner">
+    <span class="integration-banner-label">Live integrations</span>
+    <span class="int-pill int-pill-spiky">🎙 Spiky.ai — Call transcriptions &amp; summaries</span>
+    <span class="int-pill int-pill-sf">☁️ Salesforce — CRM &amp; opportunity data</span>
+    <span class="int-pill int-pill-notion">📝 Notion — Knowledge base &amp; templates</span>
+    <span style="margin-left:auto;color:rgba(255,255,255,0.4);font-size:11px">Claude reads from all three · writes back to Salesforce</span>
+  </div>
+
+  <!-- ══════════ DEMAND GEN ══════════ -->
+  <section class="stage-panel active" id="panel-demand">
+    <div class="stage-header">
+      <div class="stage-header-left">
+        <div class="stage-chip">Pre-Pipeline</div>
+        <h1 class="stage-title">Demand Generation</h1>
+        <p class="stage-goal">Build awareness, generate leads, and qualify them to ICP before entering the formal sales cycle.</p>
+      </div>
+    </div>
+
+    <div class="card-grid" style="margin-bottom:16px">
+      <div class="card" style="border-left:3px solid var(--ae)">
+        <div class="card-title" style="color:var(--ae)">
+          <span style="width:10px;height:10px;border-radius:50%;background:var(--ae);display:inline-block"></span>
+          AE — Account Executive
+        </div>
+        <p style="font-size:13px;color:var(--gray-800);line-height:1.6;margin-bottom:10px">Owns the <strong>commercial relationship</strong> from first touch to signature. Drives discovery, manages the buying process, coaches the champion, and holds the deal from Stage 1 through close.</p>
+        <div style="font-size:11px;color:var(--gray-600)">Primary focus: pipeline, persona mapping, MEDDIC, commercial terms, champion development</div>
+      </div>
+      <div class="card" style="border-left:3px solid var(--sc)">
+        <div class="card-title" style="color:var(--sc)">
+          <span style="width:10px;height:10px;border-radius:50%;background:var(--sc);display:inline-block"></span>
+          SC — Solution Consultant
+        </div>
+        <p style="font-size:13px;color:var(--gray-800);line-height:1.6;margin-bottom:10px">Owns the <strong>technical solution</strong> from Stage 2 onward. Designs and builds agentic workflows, runs demos and workshops, architects integrations, validates the solution, and executes the technical handoff to Post Sales.</p>
+        <div style="font-size:11px;color:var(--gray-600)">Primary focus: demo, solution design, integration architecture, POC/PoV delivery, InfoSec, handoff docs</div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1" style="background:var(--midnight);border-color:var(--midnight)">
+      <div style="color:rgba(255,255,255,0.5);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px">Why Now — Agentic AI Moment</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div style="background:rgba(255,255,255,0.07);border-radius:var(--radius-sm);padding:12px">
+          <div style="color:var(--indigo-light);font-size:11px;font-weight:700;margin-bottom:4px">Zingtree is Ready</div>
+          <div style="color:rgba(255,255,255,0.7);font-size:11px;line-height:1.5">Deep expertise in compliance-heavy workflows uniquely positions us for the agentic AI era.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.07);border-radius:var(--radius-sm);padding:12px">
+          <div style="color:var(--indigo-light);font-size:11px;font-weight:700;margin-bottom:4px">Market is Ready</div>
+          <div style="color:rgba(255,255,255,0.7);font-size:11px;line-height:1.5">Rise of MCP and headless agentic solutions plays to Zingtree's strength as an open, composable orchestration layer.</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.07);border-radius:var(--radius-sm);padding:12px">
+          <div style="color:var(--indigo-light);font-size:11px;font-weight:700;margin-bottom:4px">Customers are Ready</div>
+          <div style="color:rgba(255,255,255,0.7);font-size:11px;line-height:1.5">Demand for safe, reliable AI in high-risk CX. Customers trust Zingtree as the leader in governance, guardrails, and control.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1">
+      <div class="card-title">🎯 ICP Verticals — Target Use Cases</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--midnight);margin-bottom:6px">🏥 Healthcare</div>
+          <div style="font-size:11px;color:var(--gray-600);line-height:1.5">Scheduling &amp; intake, Medicare enrollment, coverage checks, benefits navigation, compliance-heavy workflows</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--midnight);margin-bottom:6px">🏦 Insurance / Finance</div>
+          <div style="font-size:11px;color:var(--gray-600);line-height:1.5">Claims, disputes intake, first notice of loss, smart routing, fraud &amp; compliance enforcement</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--midnight);margin-bottom:6px">📱 Consumer Tech</div>
+          <div style="font-size:11px;color:var(--gray-600);line-height:1.5">SKU troubleshooting, warranty validation, returns &amp; replacements, refund rules, multi-step diagnostics</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:11px;font-weight:700;color:var(--midnight);margin-bottom:6px">✈️ Consumer Services</div>
+          <div style="font-size:11px;color:var(--gray-600);line-height:1.5">Rebooking workflows, subscription billing, account access, loyalty points, policy-intensive interactions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ICP CRITERIA -->
+    <div class="card card-grid-1">
+      <div class="card-title">🎯 Ideal Customer Profile (ICP)</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+        <div style="background:var(--midnight);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Industry</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">🏦 Insurance / Finance</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">🏥 Healthcare</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">📱 Consumer Tech</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">✈️ Consumer Services</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">💳 FinTech / Payments</span>
+          </div>
+        </div>
+        <div style="background:var(--midnight);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Company Size</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">500–5,000 employees</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">$100M+ revenue</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">50+ support agents</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">High inbound contact volume</span>
+          </div>
+        </div>
+        <div style="background:var(--midnight);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Tech Stack</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">✅ Salesforce (CRM)</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">✅ Zendesk (CCaaS)</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">✅ Five9 / Genesys</span>
+            <span style="font-size:11px;color:#FFD600;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">⚠️ Heavy homegrown tools</span>
+          </div>
+        </div>
+        <div style="background:var(--midnight);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Pain Indicators</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">High AHT or handle time</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">Long agent ramp (6+ weeks)</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">Compliance / audit pressure</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">High escalation rates</span>
+            <span style="font-size:11px;color:white;background:rgba(255,255,255,0.08);border-radius:4px;padding:3px 8px">Cost-to-serve mandate</span>
+          </div>
+        </div>
+        <div style="background:var(--midnight);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Buying Signals</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:11px;color:#2DCE89;background:rgba(45,206,137,0.12);border-radius:4px;padding:3px 8px">🔥 New VP/Dir CX hired</span>
+            <span style="font-size:11px;color:#2DCE89;background:rgba(45,206,137,0.12);border-radius:4px;padding:3px 8px">🔥 AI initiative announced</span>
+            <span style="font-size:11px;color:#2DCE89;background:rgba(45,206,137,0.12);border-radius:4px;padding:3px 8px">🔥 Cost reduction mandate</span>
+            <span style="font-size:11px;color:#2DCE89;background:rgba(45,206,137,0.12);border-radius:4px;padding:3px 8px">🔥 Compliance audit underway</span>
+            <span style="font-size:11px;color:#2DCE89;background:rgba(45,206,137,0.12);border-radius:4px;padding:3px 8px">🔥 CX headcount freeze</span>
+          </div>
+        </div>
+        <div style="background:var(--midnight);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Disqualifiers</div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:11px;color:#E8334A;background:rgba(232,51,74,0.12);border-radius:4px;padding:3px 8px">❌ &lt;50 agents</span>
+            <span style="font-size:11px;color:#E8334A;background:rgba(232,51,74,0.12);border-radius:4px;padding:3px 8px">❌ Simple FAQ-only support</span>
+            <span style="font-size:11px;color:#E8334A;background:rgba(232,51,74,0.12);border-radius:4px;padding:3px 8px">❌ No CRM / no integrations</span>
+            <span style="font-size:11px;color:#E8334A;background:rgba(232,51,74,0.12);border-radius:4px;padding:3px 8px">❌ SMB (&lt;$50M revenue)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUALIFICATION CHECKLIST -->
+    <div class="card card-grid-1">
+      <div class="card-title">✅ Lead Qualification Checklist — Before Creating an Opp</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Must Have (all 4 required)</div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span><strong>Industry match</strong> — Insurance, Healthcare, Consumer Tech, FinTech, or Consumer Services</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span><strong>Size match</strong> — 50+ support agents, enterprise or mid-market</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span><strong>Pain confirmed</strong> — AHT, compliance risk, ramp time, cost-to-serve, or escalation problem</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span><strong>Access to a buyer</strong> — VP/Dir CX, Head of Ops, or above reachable</span></div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--sc);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Strong Signal (accelerates routing)</div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Salesforce or Zendesk in stack — integration path is clear</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Active AI initiative or evaluation already underway</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Budget allocated or project funded</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Timeline: decision expected within 6 months</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Partner or referral source — fast-track to Stage 1</span></div>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:10px 14px;background:var(--yellow-light);border-left:3px solid var(--yellow);border-radius:0 var(--radius-sm) var(--radius-sm) 0;font-size:12px;color:var(--gray-800)">
+        <strong>ARR minimums by evaluation path:</strong> Custom Demo $25K+ · Workshop / Unpaid POC $50K+ · Paid PoV $100K+. Qualify ARR potential before committing SC time.
+      </div>
+    </div>
+
+    <!-- LEAD SOURCES -->
+    <div class="card card-grid-1">
+      <div class="card-title">📡 Lead Sources & Qualification Approach</div>
+      <div style="display:flex;flex-direction:column;gap:0;border:1px solid var(--gray-200);border-radius:var(--radius-sm);overflow:hidden">
+
+        <div style="display:grid;grid-template-columns:140px 1fr 1fr 160px;background:var(--midnight);padding:8px 16px">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px">Source</div>
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px">What it looks like</div>
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px">Qualification approach</div>
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.45);text-transform:uppercase;letter-spacing:0.5px">SLA / Priority</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:140px 1fr 1fr 160px;padding:12px 16px;border-bottom:1px solid var(--gray-200);align-items:start">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">🔍</span>
+            <div><div style="font-size:12px;font-weight:700;color:var(--midnight)">Inbound</div><div style="font-size:10px;color:var(--gray-400)">Marketing</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Website form fills, demo requests, content downloads, paid ads. Intent varies widely — warm to cold.</div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Score against ICP checklist immediately. If industry + size match, route to AE within 2hrs. Use Claude to pull company intel and draft the first outreach.</div>
+          <div><span style="font-size:11px;font-weight:700;color:var(--indigo);background:var(--indigo-light);padding:3px 10px;border-radius:99px">2hr response</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:140px 1fr 1fr 160px;padding:12px 16px;border-bottom:1px solid var(--gray-200);align-items:start;background:var(--gray-100)">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">📤</span>
+            <div><div style="font-size:12px;font-weight:700;color:var(--midnight)">Outbound</div><div style="font-size:10px;color:var(--gray-400)">AE-driven</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">AE-built target lists from ICP criteria. Triggered by buying signals: new CX hire, AI announcement, headcount freeze, compliance news.</div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Run prospect intel brief before sequence. Personalise to the signal, not just the vertical. Confirm pain in first reply before calling. Target: VP CX, Head of Ops, or CX Innovation Lead.</div>
+          <div><span style="font-size:11px;font-weight:700;color:var(--gray-600);background:var(--gray-200);padding:3px 10px;border-radius:99px">AE-initiated</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:140px 1fr 1fr 160px;padding:12px 16px;border-bottom:1px solid var(--gray-200);align-items:start">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">🤝</span>
+            <div><div style="font-size:12px;font-weight:700;color:var(--midnight)">Partners</div><div style="font-size:10px;color:var(--gray-400)">Tech & SI</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Salesforce, Zendesk, Five9 referrals. System integrators (SIs) working in regulated verticals. Partner-sourced leads have pre-validated tech stack fit.</div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Fast-track ICP check — tech stack already confirmed via partner. Focus qualification on pain depth and budget. Loop SC in early given integration context the partner brings. Joint call preferred over solo AE intro.</div>
+          <div><span style="font-size:11px;font-weight:700;color:#0176D3;background:#E0F2FE;padding:3px 10px;border-radius:99px">Same-day</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:140px 1fr 1fr 160px;padding:12px 16px;border-bottom:1px solid var(--gray-200);align-items:start;background:var(--gray-100)">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">🎪</span>
+            <div><div style="font-size:12px;font-weight:700;color:var(--midnight)">Events</div><div style="font-size:10px;color:var(--gray-400)">Field / Virtual</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Trade shows, industry conferences (Salesforce World Tour, Zendesk events, CCW), webinars. Conversations vary in depth.</div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Log key context from the conversation immediately. Follow up within 24hrs with a message tied specifically to what was discussed — not a generic sequence. Qualify ICP before booking a meeting. Use Spiky notes if a call happened on-site.</div>
+          <div><span style="font-size:11px;font-weight:700;color:var(--green);background:var(--green-light);padding:3px 10px;border-radius:99px">24hr follow-up</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:140px 1fr 1fr 160px;padding:12px 16px;border-bottom:1px solid var(--gray-200);align-items:start">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">💬</span>
+            <div><div style="font-size:12px;font-weight:700;color:var(--midnight)">Referrals</div><div style="font-size:10px;color:var(--gray-400)">Customer / Network</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Existing customers referring peers. Former Zingtree contacts at new companies. Executive network introductions. Highest-converting source.</div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Treat as near-warm Stage 1 immediately — skip cold qualification steps. Confirm ICP fit in first call. Reference the shared connection and pull any relevant context on the referring customer from Salesforce. Fast-track to discovery.</div>
+          <div><span style="font-size:11px;font-weight:700;color:#7C3AED;background:#EDE9FE;padding:3px 10px;border-radius:99px">Same-day / Priority</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:140px 1fr 1fr 160px;padding:12px 16px;align-items:start;background:var(--gray-100)">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">🔄</span>
+            <div><div style="font-size:12px;font-weight:700;color:var(--midnight)">Re-engage</div><div style="font-size:10px;color:var(--gray-400)">Nurture / Lost</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Previously lost or qualified-out deals re-engaging. Contacts from old opportunities at new roles. Inbound from past event attendees who didn't convert.</div>
+          <div style="font-size:12px;color:var(--gray-800);line-height:1.5;padding-right:16px">Pull original opportunity history from Salesforce before first reply. Understand why they didn't buy before. Lead with what's changed — new product capability, relevant customer story, or buying signal that reopened interest.</div>
+          <div><span style="font-size:11px;font-weight:700;color:var(--gray-600);background:var(--gray-200);padding:3px 10px;border-radius:99px">48hr response</span></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- KEY BENCHMARKS -->
+    <div class="card card-grid-1">
+      <div class="card-title">📊 Key Benchmarks</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px">
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px;text-align:center">
+          <div style="font-size:22px;font-weight:700;color:var(--indigo)">Track</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-top:2px">% Leads = Enterprise Qualifiers</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px;text-align:center">
+          <div style="font-size:22px;font-weight:700;color:var(--indigo)">Track</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-top:2px">SQL → Meeting conversion</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px;text-align:center">
+          <div style="font-size:22px;font-weight:700;color:var(--indigo)">Track</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-top:2px">Meeting → Opp conversion</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px;text-align:center">
+          <div style="font-size:22px;font-weight:700;color:var(--indigo)">40%</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-top:2px">Stage 1 → Stage 2</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px;text-align:center">
+          <div style="font-size:22px;font-weight:700;color:var(--indigo)">25%</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-top:2px">Stage 2 → Close</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="claude-card">
+      <div class="claude-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="#8B5CF6" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Claude Automations — Demand Gen
+      </div>
+      <div class="claude-auto-grid">
+        <div class="claude-auto-item">
+          <div class="claude-tag">Prospect Intel</div>
+          <div class="claude-auto-name">Full company research brief</div>
+          <div class="claude-auto-desc">Run before any outbound sequence. Pulls leadership changes, CX news, earnings signals, and scores ICP fit across 5 dimensions automatically.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag">Outbound</div>
+          <div class="claude-auto-name">Multi-touch sequence generation</div>
+          <div class="claude-auto-desc">Input: company name + ICP data. Output: 4–6 touch email + LinkedIn sequence personalised to vertical and known pain.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">Inbound lead ICP scoring</div>
+          <div class="claude-auto-desc">When a lead comes in, Claude compares it against Salesforce closed-won patterns (industry, size, tech stack, pain) and outputs an ICP fit score + recommended opening move before the AE touches it.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">Pipeline health report</div>
+          <div class="claude-auto-desc">Weekly: Claude reads Salesforce pipeline, compares stage conversion actuals to playbook benchmarks (Stage 1→2: 40%, Stage 2→Close: 25%), and flags where the funnel is leaking.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-notion">📝 Notion</div>
+          <div class="claude-auto-name">Vertical content retrieval</div>
+          <div class="claude-auto-desc">Given a target account's industry, Claude searches Notion for the best-matching case studies, one-pagers, and talk tracks to send in the first outbound touch.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag">Events</div>
+          <div class="claude-auto-name">Event follow-up at scale</div>
+          <div class="claude-auto-desc">Batch-process attendee lists + notes into personalised follow-ups, ranked by ICP fit and cross-referenced with Salesforce to skip existing accounts.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-nav-bottom">
+      <span></span>
+      <button class="btn btn-primary" onclick="goToTab('s1')">Stage 1: Value Creation →</button>
+    </div>
+  </section>
+
+  <!-- ══════════ STAGE 1 ══════════ -->
+  <section class="stage-panel" id="panel-s1">
+    <div class="stage-header">
+      <div class="stage-header-left">
+        <div class="stage-chip">Stage 1</div>
+        <h1 class="stage-title">Value Creation</h1>
+        <p class="stage-goal">Establish relevance, build curiosity, and get initial buy-in. Qualify ICP fit and identify primary pain before anything else.</p>
+      </div>
+      <div class="stage-prob">
+        <span class="prob-num">10%</span>
+        <div class="prob-label">Close probability</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9 19V6l12-3v13M9 19c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm12-3c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          MEDDIC Focus
+        </div>
+        <div class="meddic-grid">
+          <div class="meddic-item"><div class="meddic-key">Metrics</div><div class="meddic-val">What's broken? What's it costing?</div></div>
+          <div class="meddic-item"><div class="meddic-key">Economic Buyer</div><div class="meddic-val">Who owns the outcome?</div></div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 1fr;height:100%">
+          <div style="padding:16px;border-right:2px solid var(--ae-light)">
+            <div class="card-title" style="color:var(--ae)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--ae);display:inline-block"></span>
+              AE — Value Creation
+            </div>
+            <ul class="resp-list">
+              <li>Qualify ICP fit: industry, size, support complexity, tech stack</li>
+              <li>Identify primary pain and use case (AHT, agent ramp, cost-to-serve)</li>
+              <li>Introduce Zingtree's approach and personalize the narrative</li>
+              <li>Confirm BANT and use case to advance</li>
+            </ul>
+          </div>
+          <div style="padding:16px;background:var(--sc-light)">
+            <div class="card-title" style="color:var(--sc)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--sc);display:inline-block"></span>
+              SC — Technical Discovery
+            </div>
+            <ul class="resp-list">
+              <li>Assess tech stack depth: Salesforce/Zendesk version, API access, existing automations</li>
+              <li>Validate integration feasibility and flag complexity early</li>
+              <li>Support AE with product positioning on technical questions</li>
+              <li>Identify likely demo use case from discovery notes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1">
+      <div class="card-title">💡 Sales Tips</div>
+      <div class="tip-item">Use discovery to surface the <strong>tactical frustration</strong> for the individual agent — then connect it to the consumer's frustration. Personal pain unlocks engagement.</div>
+      <div class="tip-item">Share a story that reflects their world: complexity, variability, urgency. Don't pitch features — pitch the before/after.</div>
+      <div class="tip-item">Zingtree's approach: "input-first" design, business-owned logic, no-code flexibility. Frame this as the alternative to expensive Salesforce custom logic.</div>
+    </div>
+
+    <div class="claude-card">
+      <div class="claude-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10" stroke="#8B5CF6" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Claude Automations — Stage 1
+      </div>
+      <div class="claude-auto-grid">
+        <div class="claude-auto-item">
+          <div class="claude-tag">Pre-call</div>
+          <div class="claude-auto-name">Pre-call research brief</div>
+          <div class="claude-auto-desc">Company background, pain points by industry, news signals, tech stack, and 3–5 recommended discovery questions. Replaces 30–60 min of manual prep.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag">Discovery</div>
+          <div class="claude-auto-name">Vertical discovery emails</div>
+          <div class="claude-auto-desc">Generate first-pass outreach tailored to the prospect's vertical, role, and likely pain — not a generic template.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → MEDDIC</div>
+          <div class="claude-auto-name">Auto-extract MEDDIC from call transcript</div>
+          <div class="claude-auto-desc">Spiky transcript → Claude extracts Metrics, Economic Buyer, Pain, Champion, Decision Process → ready to paste into Salesforce fields. Eliminates manual note entry.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → Email</div>
+          <div class="claude-auto-name">Post-call follow-up email</div>
+          <div class="claude-auto-desc">From Spiky call summary, Claude drafts a personalised follow-up email capturing what was discussed, agreed next steps, and a relevant proof point from the vertical.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → Intel</div>
+          <div class="claude-auto-name">Competitive flag detection</div>
+          <div class="claude-auto-desc">Claude scans the Spiky transcript for competitor mentions and surfaces the matching battle card + recommended reframe for the AE before the next call.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">Similar wins in vertical</div>
+          <div class="claude-auto-desc">Pull closed-won deals in the same industry from Salesforce → Claude summarises the common pain points and outcomes to use as proof in the discovery conversation.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-notion">📝 Notion</div>
+          <div class="claude-auto-name">Vertical case study retrieval</div>
+          <div class="claude-auto-desc">Given a prospect's industry, Claude searches Notion for the most relevant case studies, one-pagers, and use case docs — surfaces them before the call.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag">Content</div>
+          <div class="claude-auto-name">Industry one-pagers</div>
+          <div class="claude-auto-desc">Generate industry-specific one-pagers summarising challenges Zingtree solves, drawn from Notion knowledge + Salesforce win data for that vertical.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1">
+      <div class="card-title">🏆 Proof Points by Vertical (Use in Discovery)</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Finance / Insurance</div>
+          <div style="font-size:12px;font-weight:600;color:var(--midnight);margin-bottom:3px">First Central — 10% FCR in 3 months</div>
+          <div style="font-size:11px;color:var(--gray-600)">Dynamic regulation-compliant workflows. Rolled out in 4.5 weeks across onshore &amp; offshore teams.</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">FinTech</div>
+          <div style="font-size:12px;font-weight:600;color:var(--midnight);margin-bottom:3px">Corpay — Ramp 12 weeks → 3 days</div>
+          <div style="font-size:11px;color:var(--gray-600)">Mapped processes into Salesforce-integrated workflows. Scaled 30% fewer staff across global ops.</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Consumer Tech</div>
+          <div style="font-size:12px;font-weight:600;color:var(--midnight);margin-bottom:3px">Sony — 3x resolution rate increase</div>
+          <div style="font-size:11px;color:var(--gray-600)">Automated self-service + agent guidance. Reduced escalations and boosted troubleshooting efficiency globally.</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">B2C / SaaS</div>
+          <div style="font-size:12px;font-weight:600;color:var(--midnight);margin-bottom:3px">Groupon — $24M in annual savings</div>
+          <div style="font-size:11px;color:var(--gray-600)">Rebuilt workflows in Zingtree. Standardized 10+ global BPOs via Salesforce. Eliminated ramp time and manual updates.</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Healthcare</div>
+          <div style="font-size:12px;font-weight:600;color:var(--midnight);margin-bottom:3px">Shields — 60% faster onboarding</div>
+          <div style="font-size:11px;color:var(--gray-600)">Centralized payer-specific workflows. Embedded logic in scheduling systems. Remote agents unified on one tool.</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:12px">
+          <div style="font-size:10px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Consumer Tech</div>
+          <div style="font-size:12px;font-weight:600;color:var(--midnight);margin-bottom:3px">SharkNinja — 40% deflection</div>
+          <div style="font-size:11px;color:var(--gray-600)">Automated self-service across all product lines. Guided journeys for warranties, shipping, returns.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">✅ Exit Criteria to Stage 2</div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Customer use case confirmed — evaluating against their challenge</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>BANT confirmed (Budget, Authority, Need, Timeline)</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Primary pain and use case identified and logged</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>ICP qualification complete</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📁 Resources</div>
+        <div style="display:flex;flex-wrap:wrap;margin:-4px">
+          <a class="resource-chip" href="#">📊 Sales Deck</a>
+          <a class="resource-chip" href="#">📄 Sales One-Pagers</a>
+          <a class="resource-chip" href="#">💼 Salesforce Opps</a>
+          <a class="resource-chip" href="#">📋 Mandatory Fields</a>
+        </div>
+        <hr class="section-divider">
+        <div class="card-title" style="margin-bottom:8px">📊 Benchmarks</div>
+        <div class="benchmark-row"><span class="benchmark-name">Stage 1 → Stage 2 conversion</span><span class="benchmark-val">Target: 40%</span></div>
+      </div>
+    </div>
+
+    <div class="stage-nav-bottom">
+      <button class="btn btn-ghost" onclick="goToTab('demand')">← Demand Gen</button>
+      <button class="btn btn-primary" onclick="goToTab('s2')">Stage 2: Solution Evaluation →</button>
+    </div>
+  </section>
+
+  <!-- ══════════ STAGE 2 ══════════ -->
+  <section class="stage-panel" id="panel-s2">
+    <div class="stage-header">
+      <div class="stage-header-left">
+        <div class="stage-chip">Stage 2</div>
+        <h1 class="stage-title">Solution Evaluation</h1>
+        <p class="stage-goal">Align buying criteria to Zingtree's capabilities. Co-design the solution and empower an internal champion.</p>
+      </div>
+      <div class="stage-prob">
+        <span class="prob-num">25%</span>
+        <div class="prob-label">Close probability</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">📊 MEDDIC Focus</div>
+        <div class="meddic-grid">
+          <div class="meddic-item"><div class="meddic-key">Decision Criteria</div><div class="meddic-val">Reframe around Zingtree's differentiated capabilities</div></div>
+          <div class="meddic-item"><div class="meddic-key">Champion</div><div class="meddic-val">Empower internal advocate with tools to sell internally</div></div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 1fr;height:100%">
+          <div style="padding:16px;border-right:2px solid var(--ae-light)">
+            <div class="card-title" style="color:var(--ae)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--ae);display:inline-block"></span>
+              AE — Commercial Discovery
+            </div>
+            <ul class="resp-list">
+              <li>Deepen discovery on all use cases and pain points</li>
+              <li>Map buyer roles, competition, procurement and evaluation process</li>
+              <li>Identify and develop internal champions</li>
+              <li>Shape economic narrative: "We avoid expensive Salesforce custom logic"</li>
+              <li>Map competition early and softly disqualify</li>
+            </ul>
+          </div>
+          <div style="padding:16px;background:var(--sc-light)">
+            <div class="card-title" style="color:var(--sc)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--sc);display:inline-block"></span>
+              SC — Solution Design
+            </div>
+            <ul class="resp-list">
+              <li>Lead custom demo tailored to prospect's use case and process</li>
+              <li>Run technical discovery: integration stack, data flows, API access</li>
+              <li>Build solution mapping document for the use case</li>
+              <li>Facilitate workshop — guide customer to build their first flow</li>
+              <li>Generate structured requirements doc from discovery notes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1">
+      <div class="card-title">🔬 Solution Evaluation Options (Choose the right step)</div>
+      <div class="eval-option">
+        <div class="eval-option-header">
+          <span class="eval-step-badge">Step 1</span>
+          <span class="eval-arr">from $25K ARR</span>
+        </div>
+        <div class="eval-option-title">Custom Demo</div>
+        <div class="eval-option-desc">Demo tailored to the customer's use case. Requires a discovery call — customer shares their process, Zingtree builds using existing flows drawing parallels to their use case. 4+ hrs of prep (SC team).</div>
+        <span class="eval-tf">TF: 4+ hrs prep</span>
+      </div>
+      <div class="eval-option">
+        <div class="eval-option-header">
+          <span class="eval-step-badge">Step 2</span>
+          <span class="eval-arr">from $50K ARR</span>
+        </div>
+        <div class="eval-option-title">Workshop</div>
+        <div class="eval-option-desc">Joint training session — customer gets hands-on product experience. Define the problem and opportunity, show before/after with Zingtree, share best practices, build a high-level execution plan. Customer builds a flow guided by Zingtree (SC team).</div>
+      </div>
+      <div class="eval-option">
+        <div class="eval-option-header">
+          <span class="eval-step-badge">Step 3</span>
+          <span class="eval-arr">from $50K ARR</span>
+        </div>
+        <div class="eval-option-title">Managed Trial / Unpaid POC</div>
+        <div class="eval-option-desc">Offline test with a defined use case. KPIs simulated. No integration/not production. Requires reciprocal commitment — pre-set meetings and exec buyer access. Max flow limit applies. (SC team)</div>
+        <span class="eval-tf">TF: 2 weeks</span>
+      </div>
+      <div class="eval-option">
+        <div class="eval-option-header">
+          <span class="eval-step-badge">Step 4</span>
+          <span class="eval-arr">$100K+ ARR</span>
+        </div>
+        <div class="eval-option-title">Proof of Value / Paid POC</div>
+        <div class="eval-option-desc">Live experience in production with defined use case and objective KPIs. May include integration. A/B or Before/After test to demonstrate incremental value. Paid or contingent contract with pre-agreed legal/security. (Engage Services/CX team)</div>
+        <span class="eval-tf">TF: 30–60 days</span>
+      </div>
+    </div>
+
+    <div class="claude-card">
+      <div class="claude-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#8B5CF6" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Claude Automations — Stage 2
+      </div>
+      <div class="claude-auto-grid">
+        <div class="claude-auto-item">
+          <div class="claude-tag">Competitive</div>
+          <div class="claude-auto-name">On-demand battle cards</div>
+          <div class="claude-auto-desc">When a competitor is named, Claude generates a full battle card: their positioning, Zingtree's differentiators, specific phrases for the AE to use.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag">Workshop prep</div>
+          <div class="claude-auto-name">Workshop agenda & flow outline</div>
+          <div class="claude-auto-desc">From discovery notes, Claude drafts the workshop agenda, the "before Zingtree" problem statement, and a high-level "art of the possible" flow outline.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → SC Brief</div>
+          <div class="claude-auto-name">Discovery-to-demo brief for SC</div>
+          <div class="claude-auto-desc">Spiky call summary → Claude writes a structured SC brief: use case, pain, tech stack, integration targets, and what "good" looks like for this prospect. SC walks in ready.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → Requirements</div>
+          <div class="claude-auto-name">Requirements doc from transcript</div>
+          <div class="claude-auto-desc">SC runs discovery call → Spiky transcribes → Claude structures it into a project requirements doc: use cases, integration points, user types, success metrics.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">Stage progression alert</div>
+          <div class="claude-auto-desc">If an opp sits at Stage 2 without activity for X days, Claude flags it, summarises what's stalled, and drafts a re-engagement message for the AE.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-notion">📝 Notion</div>
+          <div class="claude-auto-name">Integration guide pull for SC</div>
+          <div class="claude-auto-desc">When the prospect's tech stack is known (Salesforce, Zendesk, Five9), Claude retrieves the relevant integration guides and architecture notes from Notion for the SC.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-notion">📝 Notion</div>
+          <div class="claude-auto-name">Demo flow recommendations</div>
+          <div class="claude-auto-desc">Given the use case and vertical, Claude searches Notion for the closest existing demo flow or template, so SC starts from something proven rather than blank.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag">Custom slide</div>
+          <div class="claude-auto-name">Pain-point custom slides</div>
+          <div class="claude-auto-desc">Generate a custom slide on the prospect's specific pain points and opportunities, ready for the SC to incorporate into the demo deck.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1">
+      <div class="card-title">🗣 Common Objections — Stage 2 Responses</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:0;border:1px solid var(--gray-200);border-radius:var(--radius-sm);overflow:hidden">
+          <div style="background:var(--gray-100);padding:10px 14px;font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"Is this just another chatbot?"</div>
+          <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">No — Zingtree is the intelligent orchestration layer that powers both AI and human agents. It amplifies human capabilities, not replaces them.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:0;border:1px solid var(--gray-200);border-radius:var(--radius-sm);overflow:hidden">
+          <div style="background:var(--gray-100);padding:10px 14px;font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"We already use Salesforce."</div>
+          <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">Perfect. Zingtree sits inside your CRM, making your existing systems smarter — orchestrating logic, compliance, and data across them.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:0;border:1px solid var(--gray-200);border-radius:var(--radius-sm);overflow:hidden">
+          <div style="background:var(--gray-100);padding:10px 14px;font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"IT is building this internally."</div>
+          <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">We see this regularly. In-house builds mean IT tickets, code breakage, and zero visibility. Zingtree puts control in Business hands — low-code, no delays, full transparency. You own the workflows, without owning the tech debt.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:0;border:1px solid var(--gray-200);border-radius:var(--radius-sm);overflow:hidden">
+          <div style="background:var(--gray-100);padding:10px 14px;font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"AI hallucinations worry us."</div>
+          <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">That's exactly why teams choose Zingtree. You set the rules, the data, and the paths. Every interaction is traceable, compliant, and safe — no hallucinations, no blind spots, just governed outcome-driven AI.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:0;border:1px solid var(--gray-200);border-radius:var(--radius-sm);overflow:hidden">
+          <div style="background:var(--gray-100);padding:10px 14px;font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"Why not use our CRM's AI copilot?"</div>
+          <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">Copilots summarize or suggest — they don't govern how resolutions happen. Zingtree ensures every step is compliant, auditable, and consistent.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:0;border:1px solid var(--gray-200);border-radius:var(--radius-sm);overflow:hidden">
+          <div style="background:var(--gray-100);padding:10px 14px;font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"How fast can we launch?"</div>
+          <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">Most teams deploy live workflows within 2–4 weeks. Because it's no-code, updates take hours — not sprints.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">✅ Exit Criteria to Stage 3</div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Custom demo experience or pilot ready to present</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Preliminary pricing provided against budget</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Tech/InfoSec and procurement process confirmed</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Internal champion identified and activated</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📁 Resources</div>
+        <div style="display:flex;flex-wrap:wrap;margin:-4px">
+          <a class="resource-chip" href="#">📄 Sales One-Pagers</a>
+          <a class="resource-chip" href="#">🎯 Custom Deck / Pilot Kickoff</a>
+          <a class="resource-chip" href="#">💰 Pricing / Features</a>
+          <a class="resource-chip" href="#">🔧 Tech / Pain Points</a>
+        </div>
+        <hr class="section-divider">
+        <div class="card-title" style="margin-bottom:8px">📊 Benchmarks</div>
+        <div class="benchmark-row"><span class="benchmark-name">Stage 2 → Close</span><span class="benchmark-val">Target: 25%</span></div>
+      </div>
+    </div>
+
+    <div class="stage-nav-bottom">
+      <button class="btn btn-ghost" onclick="goToTab('s1')">← Stage 1</button>
+      <button class="btn btn-primary" onclick="goToTab('s3')">Stage 3: Solution Validation →</button>
+    </div>
+  </section>
+
+  <!-- ══════════ STAGE 3 ══════════ -->
+  <section class="stage-panel" id="panel-s3">
+    <div class="stage-header">
+      <div class="stage-header-left">
+        <div class="stage-chip">Stage 3</div>
+        <h1 class="stage-title">Solution Validation</h1>
+        <p class="stage-goal">Treat the pilot as proof of business value, not just tech fit. Quantify ROI and build the executive case for selection.</p>
+      </div>
+      <div class="stage-prob">
+        <span class="prob-num">50%</span>
+        <div class="prob-label">Close probability</div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1" style="background:var(--indigo-light);border-color:#C4B5FD">
+      <div class="card-title" style="color:var(--indigo)">⚡ Minimum Requirement</div>
+      <p style="font-size:13px;color:var(--midnight)">Aligned on B of BANT for high-level cost structure and validation of solution after initial evaluation.</p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">📊 MEDDIC Focus</div>
+        <div class="meddic-grid">
+          <div class="meddic-item"><div class="meddic-key">Pain</div><div class="meddic-val">Quantified and felt across the team — not just one stakeholder</div></div>
+          <div class="meddic-item"><div class="meddic-key">Decision Process</div><div class="meddic-val">Clear next steps on legal, IT, and deployment confirmed</div></div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 1fr;height:100%">
+          <div style="padding:16px;border-right:2px solid var(--ae-light)">
+            <div class="card-title" style="color:var(--ae)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--ae);display:inline-block"></span>
+              AE — Business Case
+            </div>
+            <ul class="resp-list">
+              <li>Finalize ROI, pricing, and business case narrative</li>
+              <li>Deliver executive presentation with before/after outcomes</li>
+              <li>Start procurement steps and IT review</li>
+              <li>Involve future users — "What would good look like for you?"</li>
+              <li>Leverage SC to validate scale-readiness with IT and ops</li>
+            </ul>
+          </div>
+          <div style="padding:16px;background:var(--sc-light)">
+            <div class="card-title" style="color:var(--sc)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--sc);display:inline-block"></span>
+              SC — Validation Delivery
+            </div>
+            <ul class="resp-list">
+              <li>Deliver solution validation: custom demo or pilot build</li>
+              <li>Lead architecture and InfoSec review with prospect's IT team</li>
+              <li>Complete vendor tech approval documentation</li>
+              <li>Review solution design with Post Sales for transition readiness</li>
+              <li>Document pilot KPIs and before/after measurement approach</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1">
+      <div class="card-title">💡 Sales Tips</div>
+      <div class="tip-item">Deliver PoV with explicit before/after expectations: <strong>"We expect to cut AHT by 20% — here's how we'll prove it."</strong> Set the measurement criteria upfront.</div>
+      <div class="tip-item">Involve future users, not just buyers. Their buy-in reduces post-close adoption risk and strengthens the champion's internal position.</div>
+    </div>
+
+    <div class="claude-card">
+      <div class="claude-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#8B5CF6" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Claude Automations — Stage 3
+      </div>
+      <div class="claude-auto-grid">
+        <div class="claude-auto-item">
+          <div class="claude-tag">Pilot plan</div>
+          <div class="claude-auto-name">Pilot plan generator</div>
+          <div class="claude-auto-desc">Given a use case, Claude drafts objectives, KPIs, before/after measurement approach, timeline, and roles — ready for SC review.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → ROI</div>
+          <div class="claude-auto-name">ROI narrative from pilot review call</div>
+          <div class="claude-auto-desc">Spiky transcript of the pilot readout → Claude extracts the before/after metrics mentioned, quantifies savings, and writes the executive business case in plain language.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → Champion</div>
+          <div class="claude-auto-name">Champion sentiment tracker</div>
+          <div class="claude-auto-desc">Claude reads Spiky summaries across all calls and flags if the champion's engagement is dropping — tone shifts, less time on calls, vague next steps. Surfaces the risk early.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → Exec deck</div>
+          <div class="claude-auto-name">Business review deck from calls</div>
+          <div class="claude-auto-desc">Claude synthesises Spiky summaries from the full deal into an exec review deck: original pain, what was built, pilot results, ROI, and recommended next step.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">ROI benchmarks from similar deals</div>
+          <div class="claude-auto-desc">Pull comparable closed deals from Salesforce and extract the ROI outcomes achieved — gives the AE real numbers to anchor the business case ("similar customers cut AHT by 28%").</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-notion">📝 Notion</div>
+          <div class="claude-auto-name">InfoSec questionnaire responses</div>
+          <div class="claude-auto-desc">Claude retrieves Zingtree's security posture docs from Notion and drafts responses to the prospect's vendor questionnaire — SC reviews before submitting.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-notion">📝 Notion</div>
+          <div class="claude-auto-name">Approval doc templates</div>
+          <div class="claude-auto-desc">Pulls vendor tech approval templates from Notion and pre-fills them with the deal's known architecture, integration scope, and compliance certifications.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag">Champion</div>
+          <div class="claude-auto-name">Champion enablement brief</div>
+          <div class="claude-auto-desc">Email brief + one-page pitch the champion can circulate internally — built from Spiky call data and Salesforce deal context.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">✅ Exit Criteria to Stage 4</div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Official pricing provided and path to close defined</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Zingtree selected or verbally committed</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Deployment solution aligned</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>IT/InfoSec review initiated</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📁 Resources</div>
+        <div style="display:flex;flex-wrap:wrap;margin:-4px">
+          <a class="resource-chip" href="#">📊 Pilot Deck</a>
+          <a class="resource-chip" href="#">💼 Business Proposal Deck</a>
+          <a class="resource-chip" href="#">📋 Order Form / Quote</a>
+          <a class="resource-chip" href="#">📄 GTM One-Pagers</a>
+          <a class="resource-chip" href="#">🔧 Integration Resources</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-nav-bottom">
+      <button class="btn btn-ghost" onclick="goToTab('s2')">← Stage 2</button>
+      <button class="btn btn-primary" onclick="goToTab('s4')">Stage 4: Contract Negotiation →</button>
+    </div>
+  </section>
+
+  <!-- ══════════ STAGE 4 ══════════ -->
+  <section class="stage-panel" id="panel-s4">
+    <div class="stage-header">
+      <div class="stage-header-left">
+        <div class="stage-chip">Stage 4</div>
+        <h1 class="stage-title">Contract Negotiation</h1>
+        <p class="stage-goal">Finalize the commercial terms. Use value anchors — not just price — to close. Unblock legal and procurement without losing momentum.</p>
+      </div>
+      <div class="stage-prob">
+        <span class="prob-num">80%</span>
+        <div class="prob-label">Close probability</div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1" style="background:var(--indigo-light);border-color:#C4B5FD">
+      <div class="card-title" style="color:var(--indigo)">⚡ Minimum Requirement</div>
+      <p style="font-size:13px;color:var(--midnight)">Solution validated and customer has selected Zingtree as the solution.</p>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">📊 MEDDIC Focus</div>
+        <div class="meddic-grid">
+          <div class="meddic-item"><div class="meddic-key">Economic Buyer</div><div class="meddic-val">Has budget, signs off — confirm they are still engaged and aligned</div></div>
+          <div class="meddic-item"><div class="meddic-key">Decision Process</div><div class="meddic-val">All blockers cleared — identify whether implementation or legal is the real delay</div></div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="display:grid;grid-template-columns:1fr 1fr;height:100%">
+          <div style="padding:16px;border-right:2px solid var(--ae-light)">
+            <div class="card-title" style="color:var(--ae)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--ae);display:inline-block"></span>
+              AE — Commercial Close
+            </div>
+            <ul class="resp-list">
+              <li>Finalize and negotiate contract terms</li>
+              <li>Handle legal and procurement objections</li>
+              <li>Coach champion to sell the deal internally</li>
+              <li>Identify the real delay (legal vs. implementation) and unblock</li>
+              <li>Keep Economic Buyer engaged and value-anchored</li>
+            </ul>
+          </div>
+          <div style="padding:16px;background:var(--sc-light)">
+            <div class="card-title" style="color:var(--sc)">
+              <span style="width:8px;height:8px;border-radius:50%;background:var(--sc);display:inline-block"></span>
+              SC — Technical Finalization
+            </div>
+            <ul class="resp-list">
+              <li>Finalize open technical items: implementation scope, security, architecture</li>
+              <li>Address remaining IT/InfoSec questions or RFP responses</li>
+              <li>Begin knowledge transfer to Post Sales team</li>
+              <li>Document final solution configuration for handoff</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-grid-1">
+      <div class="card-title">💡 Sales Tips</div>
+      <div class="tip-item">Use <strong>value anchors, not just price</strong>. Keep the conversation tied to the ROI they've already validated — what's it costing them every day without Zingtree?</div>
+      <div class="tip-item">Coach the champion — give them specific language to use with finance and procurement. Don't leave them to figure it out alone.</div>
+    </div>
+
+    <div class="claude-card">
+      <div class="claude-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#8B5CF6" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Claude Automations — Stage 4
+      </div>
+      <div class="claude-auto-grid">
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → Signals</div>
+          <div class="claude-auto-name">Negotiation call signal detection</div>
+          <div class="claude-auto-desc">Claude reads the Spiky transcript and flags commitment signals ("we want to move forward"), hesitations, new objections surfaced, or budget comments the AE may have missed in the moment.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → Champion</div>
+          <div class="claude-auto-name">Champion coaching note</div>
+          <div class="claude-auto-desc">After a call where the champion is present, Claude drafts a private coaching note for the AE: what the champion said that signals confidence or doubt, and how to prep them for internal selling.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">Discount floor analysis</div>
+          <div class="claude-auto-desc">Pull comparable closed deals from Salesforce — Claude analyses what was discounted, at what deal size, in which vertical, and recommends the floor and terms to anchor to.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">Deal velocity alert</div>
+          <div class="claude-auto-desc">If close date slips or Stage 4 activity stalls, Claude flags the deal, summarises likely cause from Spiky + Salesforce data, and drafts a re-engagement message for AE + manager.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-notion">📝 Notion</div>
+          <div class="claude-auto-name">Legal objection response drafts</div>
+          <div class="claude-auto-desc">When procurement raises a concern, Claude pulls Zingtree's standard legal position from Notion and drafts a response — AE passes to legal for final review before replying.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag">Champion</div>
+          <div class="claude-auto-name">Internal pitch pack</div>
+          <div class="claude-auto-desc">One-page business case + decision criteria + objection answers for finance/IT — built from Spiky call data, Salesforce deal context, and Notion templates.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">✅ Exit Criteria to Stage 5</div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Order Form signed</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>MSA (Master Service Agreement) completed</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>DPA (Data Processing Agreement) signed</span></div>
+        <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>BAA signed (if applicable — healthcare)</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📁 Resources</div>
+        <div style="display:flex;flex-wrap:wrap;margin:-4px">
+          <a class="resource-chip" href="#">📋 Order Form</a>
+          <a class="resource-chip" href="#">⚖️ Legal Forms (MSA, DPA, BAA)</a>
+          <a class="resource-chip" href="#">💼 Business Proposal Deck</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-nav-bottom">
+      <button class="btn btn-ghost" onclick="goToTab('s3')">← Stage 3</button>
+      <button class="btn btn-primary" onclick="goToTab('s5')">Stage 5: Close →</button>
+    </div>
+  </section>
+
+  <!-- ══════════ STAGE 5 ══════════ -->
+  <section class="stage-panel" id="panel-s5">
+    <div class="stage-header">
+      <div class="stage-header-left">
+        <div class="stage-chip">Stage 5</div>
+        <h1 class="stage-title">Close</h1>
+        <p class="stage-goal">Wrap the deal, hand off cleanly, and make the champion look like a hero internally. Every closed deal is a future expansion opportunity.</p>
+      </div>
+      <div class="stage-prob">
+        <span class="prob-num">100%</span>
+        <div class="prob-label">Closed</div>
+      </div>
+    </div>
+
+    <!-- Won -->
+    <div class="card card-grid-1" style="border-color:var(--green);background:var(--green-light)">
+      <div class="card-title" style="color:#1A7A52;margin-bottom:16px">🏆 Closed Won</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div>
+          <div class="card-title" style="color:var(--ae)">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--ae);display:inline-block"></span>
+            AE — Close Out
+          </div>
+          <ul class="resp-list">
+            <li>Close out Salesforce with all required fields</li>
+            <li>Complete WinWire (internal + external)</li>
+            <li>Schedule formal handoff call with Post Sales</li>
+            <li>Validate champion's win — give them credit internally</li>
+            <li>Reassure buyer: "We don't disappear after signature"</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card-title" style="color:var(--sc)">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--sc);display:inline-block"></span>
+            SC — Technical Handoff
+          </div>
+          <ul class="resp-list">
+            <li>Schedule onboarding kickoff with Implementation</li>
+            <li>Complete internal technical handoff document</li>
+            <li>Transfer solution design, architecture notes, and integration specs</li>
+            <li>Brief Implementation on known risks and open technical items</li>
+          </ul>
+        </div>
+        <div>
+          <div class="card-title">✅ Exit Criteria</div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Internal transfer to Implementation complete</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Salesforce closed out</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>WinWire completed</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Post-sales kickoff scheduled</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>SC technical handoff doc delivered</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="claude-card" style="margin-top:16px">
+      <div class="claude-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#8B5CF6" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Claude Automations — Closed Won
+      </div>
+      <div class="claude-auto-grid">
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → Handoff</div>
+          <div class="claude-auto-name">Full deal handoff from all calls</div>
+          <div class="claude-auto-desc">Claude reads every Spiky summary from the deal — discovery through close — and synthesises a structured handoff doc: pain, solution scope, stakeholders, success metrics, open items. Implementation walks in with full context.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">WinWire from opportunity record</div>
+          <div class="claude-auto-desc">Claude pulls deal data from Salesforce (vertical, use case, deal size, key stakeholders) and drafts the WinWire in a consistent format — AE reviews and posts.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">Post-sales kickoff agenda</div>
+          <div class="claude-auto-desc">Generates a kickoff agenda tailored to the customer's use case and deployment scope, pulling from Salesforce opportunity data and SC handoff notes.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-notion">📝 Notion</div>
+          <div class="claude-auto-name">Customer story seed</div>
+          <div class="claude-auto-desc">Claude creates a draft customer story entry in Notion from the win: industry, challenge, solution, early outcome. Becomes the seed for a full case study once results are in.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lost / Qualified Out -->
+    <div class="card card-grid-1" style="border-color:var(--red);background:var(--red-light);margin-top:16px">
+      <div class="card-title" style="color:#B01E30;margin-bottom:16px">❌ Closed Lost / Qualified Out</div>
+      <div class="card-grid" style="margin-bottom:0">
+        <div>
+          <div class="card-title">AE Responsibilities</div>
+          <ul class="resp-list">
+            <li>Log win/loss reason accurately in Salesforce</li>
+            <li>Complete post-mortem with manager within 5 days</li>
+          </ul>
+          <div style="margin-top:12px">
+            <div class="card-title">Operations / Marketing</div>
+            <ul class="resp-list">
+              <li>Conduct win/loss analysis</li>
+              <li>Set up nurture sequence for qualified-out accounts</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div class="card-title">Exit Criteria</div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Win/loss reason logged in Salesforce with detail</span></div>
+          <div class="exit-item"><div class="exit-check" onclick="toggleCheck(this)"></div><span>Nurture plan set for qualified-out accounts</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="claude-card" style="margin-top:16px">
+      <div class="claude-card-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#8B5CF6" stroke-width="2"/><path d="M8 12l2.5 2.5L16 9" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Claude Automations — Closed Lost
+      </div>
+      <div class="claude-auto-grid">
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-spiky">🎙 Spiky → Win/Loss</div>
+          <div class="claude-auto-name">Loss analysis from call transcripts</div>
+          <div class="claude-auto-desc">Claude reads all Spiky summaries from the lost deal and extracts a structured loss report: where the deal stalled, what competitor came up, what objections were never resolved, and what could have been done differently.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-sf">☁️ Salesforce</div>
+          <div class="claude-auto-name">Opportunity history summary</div>
+          <div class="claude-auto-desc">Pulls full opportunity history from Salesforce → Claude structures it into a permanent record: goals, technical constraints, stakeholders, loss reason — feeds competitive intel loop.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag tag-notion">📝 Notion</div>
+          <div class="claude-auto-name">Competitive intel update</div>
+          <div class="claude-auto-desc">When a deal is lost to a named competitor, Claude updates the relevant battle card entry in Notion with the new intel from this loss — keeps battle cards living documents.</div>
+        </div>
+        <div class="claude-auto-item">
+          <div class="claude-tag">Nurture</div>
+          <div class="claude-auto-name">Long-term nurture sequence</div>
+          <div class="claude-auto-desc">For lost deals, Claude drafts a re-engagement sequence with trigger points — 6-month check-in, role change signal, product update that addresses the objection that killed the deal.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-nav-bottom">
+      <button class="btn btn-ghost" onclick="goToTab('s4')">← Stage 4</button>
+      <button class="btn btn-success">🎉 Deal Complete — Handoff to Post Sales</button>
+    </div>
+  </section>
+
+  <!-- ══════════ COMPETITIVE ══════════ -->
+  <section class="stage-panel" id="panel-competitive">
+    <div class="stage-header">
+      <div class="stage-header-left">
+        <div class="stage-chip">Reference</div>
+        <h1 class="stage-title">Competitive Intelligence</h1>
+        <p class="stage-goal">Battle cards, objection responses, and core differentiators. Use from Stage 2 onward when competitors are named.</p>
+      </div>
+    </div>
+
+    <!-- Core Differentiators -->
+    <div class="card card-grid-1">
+      <div class="card-title">⚡ Core Zingtree Differentiators</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="background:var(--indigo-light);border-radius:var(--radius-sm);padding:14px;border-left:3px solid var(--indigo)">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">Total Business Control</div>
+          <div style="font-size:11px;color:var(--gray-600);line-height:1.5">Own your workflows without IT bottlenecks. Build and update complex logic in minutes. Make changes instantly when policies shift — no tickets, no sprint cycles.</div>
+        </div>
+        <div style="background:var(--indigo-light);border-radius:var(--radius-sm);padding:14px;border-left:3px solid var(--indigo)">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">Build AI with Trust</div>
+          <div style="font-size:11px;color:var(--gray-600);line-height:1.5">GPT powers the reasoning, Zingtree enforces the rules. Every AI action is guided by structured decision logic. You decide how AI behaves — not a black box.</div>
+        </div>
+        <div style="background:var(--indigo-light);border-radius:var(--radius-sm);padding:14px;border-left:3px solid var(--indigo)">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">Rigorous Guardrails for Compliance</div>
+          <div style="font-size:11px;color:var(--gray-600);line-height:1.5">Every step versioned, logged, and auditable. HIPAA, SOC 2, GDPR, CCPA built in. Role- and data-based controls ensure agents see only what they're authorized to.</div>
+        </div>
+        <div style="background:var(--indigo-light);border-radius:var(--radius-sm);padding:14px;border-left:3px solid var(--indigo)">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">Real-Time Data Orchestration</div>
+          <div style="font-size:11px;color:var(--gray-600);line-height:1.5">Clean and transform live inputs mid-flow. Trigger actions in CRMs, ERPs, and custom systems. Decisions reflect your business data — not static scripts.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Battle Cards -->
+    <div class="card card-grid-1">
+      <div class="card-title">⚔️ Competitor Battle Cards</div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px" id="compFilter">
+        <button class="comp-filter active" onclick="filterComp('all',this)">All</button>
+        <button class="comp-filter" onclick="filterComp('salesforce',this)">Salesforce Flows</button>
+        <button class="comp-filter" onclick="filterComp('build',this)">Build vs. Buy</button>
+        <button class="comp-filter" onclick="filterComp('forethought',this)">Forethought</button>
+        <button class="comp-filter" onclick="filterComp('decagon',this)">Decagon</button>
+        <button class="comp-filter" onclick="filterComp('sierra',this)">Sierra.ai</button>
+        <button class="comp-filter" onclick="filterComp('zendesk',this)">Zendesk</button>
+        <button class="comp-filter" onclick="filterComp('five9',this)">Five9</button>
+      </div>
+
+      <div class="battle-cards" id="battleCardContainer" style="display:flex;flex-direction:column;gap:10px">
+
+        <div class="battle-card" data-comp="salesforce">
+          <div style="display:grid;grid-template-columns:200px 1fr 1fr 180px;gap:0">
+            <div style="padding:14px;background:var(--midnight);border-radius:var(--radius-sm) 0 0 var(--radius-sm)">
+              <div style="color:rgba(255,255,255,0.5);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Competitor</div>
+              <div style="color:white;font-weight:700;font-size:13px">Salesforce Flows</div>
+            </div>
+            <div style="padding:14px;background:var(--red-light);border-right:1px solid var(--gray-200)">
+              <div style="color:var(--red);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Their Weakness</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">Not designed for dynamic, real-time agent guidance. Requires developer involvement for every update. Slow to respond to business changes.</div>
+            </div>
+            <div style="padding:14px;background:var(--green-light);border-right:1px solid var(--gray-200)">
+              <div style="color:#1A7A52;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Zingtree Advantage</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">Zingtree embeds sophisticated decision logic inside Salesforce. Business users update workflows independently — no dev, no delays, always current.</div>
+            </div>
+            <div style="padding:14px;background:var(--indigo-light);border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <div style="color:var(--indigo);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">One-Liner</div>
+              <div style="font-size:11px;color:var(--midnight);font-style:italic;line-height:1.5">"Salesforce Flows are back-office automation. When agents need real-time, context-driven guidance, Flows fall short."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="battle-card" data-comp="build">
+          <div style="display:grid;grid-template-columns:200px 1fr 1fr 180px;gap:0">
+            <div style="padding:14px;background:var(--midnight);border-radius:var(--radius-sm) 0 0 var(--radius-sm)">
+              <div style="color:rgba(255,255,255,0.5);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Competitor</div>
+              <div style="color:white;font-weight:700;font-size:13px">Build vs. Buy (Internal)</div>
+            </div>
+            <div style="padding:14px;background:var(--red-light);border-right:1px solid var(--gray-200)">
+              <div style="color:var(--red);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Their Weakness</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">In-house builds fall behind regulatory requirements, lack compliance tracking, and incur significant ongoing maintenance costs.</div>
+            </div>
+            <div style="padding:14px;background:var(--green-light);border-right:1px solid var(--gray-200)">
+              <div style="color:#1A7A52;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Zingtree Advantage</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">Deploy in weeks, not months. Logic ownership stays with Ops — IT is freed. Built-in auditability, 400+ enterprise customers as proof.</div>
+            </div>
+            <div style="padding:14px;background:var(--indigo-light);border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <div style="color:var(--indigo);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">One-Liner</div>
+              <div style="font-size:11px;color:var(--midnight);font-style:italic;line-height:1.5">"You own the workflows. Not the tech debt."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="battle-card" data-comp="forethought">
+          <div style="display:grid;grid-template-columns:200px 1fr 1fr 180px;gap:0">
+            <div style="padding:14px;background:var(--midnight);border-radius:var(--radius-sm) 0 0 var(--radius-sm)">
+              <div style="color:rgba(255,255,255,0.5);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Competitor</div>
+              <div style="color:white;font-weight:700;font-size:13px">Forethought / Maven AGI</div>
+            </div>
+            <div style="padding:14px;background:var(--red-light);border-right:1px solid var(--gray-200)">
+              <div style="color:var(--red);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Their Weakness</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">Chatbot-centric design focused on deflection and FAQ accuracy. Fails when multi-step, policy-driven workflows or human escalation is needed.</div>
+            </div>
+            <div style="padding:14px;background:var(--green-light);border-right:1px solid var(--gray-200)">
+              <div style="color:#1A7A52;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Zingtree Advantage</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">AI + structured decision logic + human-in-the-loop escalation. Real-time context maintained. Safe, consistent automation for every interaction.</div>
+            </div>
+            <div style="padding:14px;background:var(--indigo-light);border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <div style="color:var(--indigo);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">One-Liner</div>
+              <div style="font-size:11px;color:var(--midnight);font-style:italic;line-height:1.5">"Forethought deflects. Zingtree resolves."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="battle-card" data-comp="decagon">
+          <div style="display:grid;grid-template-columns:200px 1fr 1fr 180px;gap:0">
+            <div style="padding:14px;background:var(--midnight);border-radius:var(--radius-sm) 0 0 var(--radius-sm)">
+              <div style="color:rgba(255,255,255,0.5);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Competitor</div>
+              <div style="color:white;font-weight:700;font-size:13px">Decagon.ai</div>
+            </div>
+            <div style="padding:14px;background:var(--red-light);border-right:1px solid var(--gray-200)">
+              <div style="color:var(--red);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Their Weakness</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">"Autonomous agent" model is risky for enterprise. No logic layer, limited explainability, unpredictable outputs. A compliance and brand liability.</div>
+            </div>
+            <div style="padding:14px;background:var(--green-light);border-right:1px solid var(--gray-200)">
+              <div style="color:#1A7A52;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Zingtree Advantage</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">GPT powers reasoning, Zingtree enforces the rules. Full auditability, structured logic, and safe human routing for complex cases.</div>
+            </div>
+            <div style="padding:14px;background:var(--indigo-light);border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <div style="color:var(--indigo);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">One-Liner</div>
+              <div style="font-size:11px;color:var(--midnight);font-style:italic;line-height:1.5">"Decagon hands control to GPT. Zingtree puts it back where it belongs — in your hands."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="battle-card" data-comp="sierra">
+          <div style="display:grid;grid-template-columns:200px 1fr 1fr 180px;gap:0">
+            <div style="padding:14px;background:var(--midnight);border-radius:var(--radius-sm) 0 0 var(--radius-sm)">
+              <div style="color:rgba(255,255,255,0.5);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Competitor</div>
+              <div style="color:white;font-weight:700;font-size:13px">Sierra.ai</div>
+            </div>
+            <div style="padding:14px;background:var(--red-light);border-right:1px solid var(--gray-200)">
+              <div style="color:var(--red);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Their Weakness</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">Heavy setup, rigid workflows, limited self-service configuration. API integrations require engineering help. Slow time-to-change introduces errors when processes evolve.</div>
+            </div>
+            <div style="padding:14px;background:var(--green-light);border-right:1px solid var(--gray-200)">
+              <div style="color:#1A7A52;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Zingtree Advantage</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">Business users own the logic. Update a workflow, publish it instantly, deploy across channels in minutes. Adapts as fast as your policies do — without code.</div>
+            </div>
+            <div style="padding:14px;background:var(--indigo-light);border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <div style="color:var(--indigo);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">One-Liner</div>
+              <div style="font-size:11px;color:var(--midnight);font-style:italic;line-height:1.5">"Sierra builds workflows for engineers. Zingtree builds automation for operators."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="battle-card" data-comp="zendesk">
+          <div style="display:grid;grid-template-columns:200px 1fr 1fr 180px;gap:0">
+            <div style="padding:14px;background:var(--midnight);border-radius:var(--radius-sm) 0 0 var(--radius-sm)">
+              <div style="color:rgba(255,255,255,0.5);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Competitor</div>
+              <div style="color:white;font-weight:700;font-size:13px">Zendesk</div>
+            </div>
+            <div style="padding:14px;background:var(--red-light);border-right:1px solid var(--gray-200)">
+              <div style="color:var(--red);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Their Weakness</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5"><strong>Action Builder:</strong> Back-end orchestration only — front-end lacks customization for complex workflows. <strong>Co-Pilot:</strong> Handles Level 1 requests only. Breaks at Level 2+ complexity, especially for auditable/regulated interactions.</div>
+            </div>
+            <div style="padding:14px;background:var(--green-light);border-right:1px solid var(--gray-200)">
+              <div style="color:#1A7A52;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Zingtree Advantage</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">Zingtree is the front-end intelligence layer that Zendesk lacks. We co-exist — Zendesk handles back-end, Zingtree governs the complex, high-stakes interactions.</div>
+            </div>
+            <div style="padding:14px;background:var(--indigo-light);border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <div style="color:var(--indigo);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">One-Liner</div>
+              <div style="font-size:11px;color:var(--midnight);font-style:italic;line-height:1.5">"Zendesk handles high-volume/low-value. Zingtree steps in for low-volume/high-risk."</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="battle-card" data-comp="five9">
+          <div style="display:grid;grid-template-columns:200px 1fr 1fr 180px;gap:0">
+            <div style="padding:14px;background:var(--midnight);border-radius:var(--radius-sm) 0 0 var(--radius-sm)">
+              <div style="color:rgba(255,255,255,0.5);font-size:9px;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Competitor</div>
+              <div style="color:white;font-weight:700;font-size:13px">Five9</div>
+            </div>
+            <div style="padding:14px;background:var(--red-light);border-right:1px solid var(--gray-200)">
+              <div style="color:var(--red);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Their Weakness</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">Lacks dynamic scripting trusted in regulated industries. AI agent assist can't guide agents step-by-step through complex workflows in live conversations.</div>
+            </div>
+            <div style="padding:14px;background:var(--green-light);border-right:1px solid var(--gray-200)">
+              <div style="color:#1A7A52;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">Zingtree Advantage</div>
+              <div style="font-size:11px;color:var(--gray-800);line-height:1.5">Dynamic scripting with full compliance governance. Guides agents step-by-step through high-risk workflows in real-time, with audit trail at every step.</div>
+            </div>
+            <div style="padding:14px;background:var(--indigo-light);border-radius:0 var(--radius-sm) var(--radius-sm) 0">
+              <div style="color:var(--indigo);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">One-Liner</div>
+              <div style="font-size:11px;color:var(--midnight);font-style:italic;line-height:1.5">"Zingtree provides dynamic scripting on steroids."</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /battleCardContainer -->
+    </div><!-- /battle card grid -->
+
+    <!-- All Objections Table -->
+    <div class="card card-grid-1">
+      <div class="card-title">🗣 Full Objection Handling Guide</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:grid;grid-template-columns:1fr 2fr;background:var(--midnight);border-radius:var(--radius-sm) var(--radius-sm) 0 0;padding:8px 14px">
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.5px">Objection</div>
+          <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.5px">Rebuttal</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0;border:1px solid var(--gray-200);border-radius:0 0 var(--radius-sm) var(--radius-sm);overflow:hidden">
+          <div style="display:grid;grid-template-columns:1fr 2fr;border-bottom:1px solid var(--gray-200)">
+            <div style="padding:10px 14px;background:var(--gray-100);font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"Will this over-script agents?"</div>
+            <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">No — Zingtree provides guardrails and intelligent guidance, not rigid scripts. Agents maintain empathy and personalize interactions within compliance parameters.</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 2fr;border-bottom:1px solid var(--gray-200)">
+            <div style="padding:10px 14px;background:var(--gray-100);font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"I've already invested in a chatbot."</div>
+            <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">Chatbots handle the simple — Zingtree handles complexity. We step in when bots escalate or fail. And where bots can't deflect (refunds, multi-party approvals, compliance-heavy flows), Zingtree can.</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 2fr;border-bottom:1px solid var(--gray-200)">
+            <div style="padding:10px 14px;background:var(--gray-100);font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"How is this different from decision trees I've used?"</div>
+            <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">Traditional decision trees are static and siloed. Zingtree combines real-time data, API calls, AI integration, and compliance logic into one dynamic, enterprise-grade orchestration layer.</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 2fr;border-bottom:1px solid var(--gray-200)">
+            <div style="padding:10px 14px;background:var(--gray-100);font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"Will agents actually use this?"</div>
+            <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">Yes — because it's built for them. Zingtree embeds directly into agent desktops (Salesforce, Zendesk) with step-by-step logic, data prefill, and guided escalations. It makes their jobs easier, not harder.</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 2fr;border-bottom:1px solid var(--gray-200)">
+            <div style="padding:10px 14px;background:var(--gray-100);font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"Does this require consultants to maintain?"</div>
+            <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">No. Zingtree is low-code and business-owned. Ops and CX teams deploy or update logic in hours — no dev backlogs, no outside consultants.</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 2fr">
+            <div style="padding:10px 14px;background:var(--gray-100);font-size:12px;font-weight:600;color:var(--midnight);border-right:1px solid var(--gray-200)">"How does this handle policy changes?"</div>
+            <div style="padding:10px 14px;font-size:12px;color:var(--gray-800)">Update workflows in real time, apply governance rules, and push changes live — across teams, channels, and regions — without code.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persona targeting -->
+    <div class="card card-grid-1">
+      <div class="card-title">👤 Buyer Personas — What Zingtree Means to Them</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">VP / Director of CX</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-bottom:8px">Agent workflows inconsistent, chatbots failing, customers escalating due to unclear resolutions.</div>
+          <div style="font-size:11px;color:var(--indigo);font-weight:600">→ Improve FCR, CSAT, reduce escalations with guided context-aware workflows</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">Head of Operations / CC Ops</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-bottom:8px">Needs autonomy without IT. Must maintain SLAs with leaner teams. Workflows span CRM, claims, policy systems.</div>
+          <div style="font-size:11px;color:var(--indigo);font-weight:600">→ Gain agility, reduce change bottlenecks, orchestrate cross-system support</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">Compliance Officer / Risk Lead</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-bottom:8px">Workflows must enforce business rules. Regulations require auditable paths. AI must stay within strict logic constraints.</div>
+          <div style="font-size:11px;color:var(--indigo);font-weight:600">→ HIPAA/SOC2/GDPR compliance built in. Every decision traceable.</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">IT / Solutions Architect</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-bottom:8px">Wants flexibility without tech debt. Needs to offload support tickets from flow updates. Prioritizes secure integrations.</div>
+          <div style="font-size:11px;color:var(--indigo);font-weight:600">→ Stateless, API-based integration. Role-based access. Minimal IT lift.</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">CFO</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-bottom:8px">Rising support costs. Needs measurable ROI. Interested in lowering cost-to-serve without increasing risk.</div>
+          <div style="font-size:11px;color:var(--indigo);font-weight:600">→ Reduce BPO overhead, improve agent efficiency, unlock automation ROI with guardrails</div>
+        </div>
+        <div style="background:var(--gray-100);border-radius:var(--radius-sm);padding:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--midnight);margin-bottom:4px">Digital / Innovation Lead</div>
+          <div style="font-size:11px;color:var(--gray-600);margin-bottom:8px">Evaluating AI's role in next-gen support. Wants orchestration between AI, agents, and systems. Needs speed without losing control.</div>
+          <div style="font-size:11px;color:var(--indigo);font-weight:600">→ Scalable, logic-governed AI enablement with real-time adaptability</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<script>
+  const TABS = ['demand','s1','s2','s3','s4','s5','competitive'];
+  const PROGRESS = { demand: 0, s1: 20, s2: 40, s3: 60, s4: 80, s5: 100, competitive: 100 };
+
+  function goToTab(tab) {
+    // Hide all panels, deactivate all tabs
+    document.querySelectorAll('.stage-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.stage-tab').forEach(t => t.classList.remove('active'));
+
+    // Show target panel
+    document.getElementById('panel-' + tab).classList.add('active');
+    document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+    // Update progress
+    const pct = PROGRESS[tab];
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Tab click handlers
+  document.querySelectorAll('.stage-tab').forEach(tab => {
+    tab.addEventListener('click', () => goToTab(tab.dataset.tab));
+  });
+
+  // Exit criteria checkboxes
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+  }
+
+  // Competitive filter
+  function filterComp(comp, btn) {
+    document.querySelectorAll('.comp-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.battle-card').forEach(card => {
+      card.style.display = (comp === 'all' || card.dataset.comp === comp) ? 'block' : 'none';
+    });
+  }
+
+  // Initialize progress
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressPct').textContent = '0%';
+</script>
+</body>
+</html>
